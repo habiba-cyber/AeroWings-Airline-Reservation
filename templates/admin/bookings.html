@@ -1,0 +1,162 @@
+{% extends 'admin/base_admin.html' %}
+
+{% block title %}Bookings & Financial Ledger{% endblock %}
+{% block page_title %}<i class="fas fa-ticket-alt text-warning mr-2"></i>Bookings & PNR Financial Ledger{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="/admin">Admin</a></li>
+<li class="breadcrumb-item active">Bookings Ledger</li>
+{% endblock %}
+
+{% block admin_content %}
+<!-- Stats Row -->
+<div class="row">
+  <div class="col-md-3 col-sm-6 col-12">
+    <div class="info-box shadow-sm">
+      <span class="info-box-icon bg-info"><i class="fas fa-ticket-alt"></i></span>
+      <div class="info-box-content">
+        <span class="info-box-text">Total Bookings</span>
+        <span class="info-box-number">{{ bookings|length }}</span>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3 col-sm-6 col-12">
+    <div class="info-box shadow-sm">
+      <span class="info-box-icon bg-success"><i class="fas fa-check-double"></i></span>
+      <div class="info-box-content">
+        <span class="info-box-text">Confirmed</span>
+        <span class="info-box-number">{{ confirmed_count }}</span>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3 col-sm-6 col-12">
+    <div class="info-box shadow-sm">
+      <span class="info-box-icon bg-danger"><i class="fas fa-times-circle"></i></span>
+      <div class="info-box-content">
+        <span class="info-box-text">Cancelled</span>
+        <span class="info-box-number">{{ cancelled_count }}</span>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3 col-sm-6 col-12">
+    <div class="info-box shadow-sm">
+      <span class="info-box-icon bg-success"><i class="fas fa-dollar-sign"></i></span>
+      <div class="info-box-content">
+        <span class="info-box-text">Total Revenue</span>
+        <span class="info-box-number">${{ "%.2f"|format(revenue) }}</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card card-warning card-outline shadow-sm">
+  <div class="card-header border-transparent d-flex justify-content-between align-items-center">
+    <h3 class="card-title font-weight-bold">
+      <i class="fas fa-list mr-2"></i>All Master Bookings (PNRs)
+    </h3>
+    <div class="card-tools ml-auto">
+      <a href="/booking/manage" target="_blank" class="btn btn-sm btn-outline-dark">
+        <i class="fas fa-external-link-alt mr-1"></i> Public PNR Lookup
+      </a>
+    </div>
+  </div>
+
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-striped table-hover table-bordered m-0">
+        <thead class="thead-light">
+          <tr>
+            <th style="width: 10px">ID</th>
+            <th>PNR Code</th>
+            <th>Contact Details</th>
+            <th>Flight & Route</th>
+            <th>Passenger(s)</th>
+            <th>Total Fare</th>
+            <th>Status</th>
+            <th>Booked At</th>
+            <th class="text-center" style="width: 160px">Actions (CRUD)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% if bookings %}
+            {% for b in bookings %}
+            <tr>
+              <td>{{ b.id }}</td>
+              <td>
+                <span class="badge badge-dark font-weight-bold p-2 font-size-md" style="letter-spacing: 1px;">
+                  {{ b.pnr_code }}
+                </span>
+              </td>
+              <td>
+                <div><i class="fas fa-envelope text-muted mr-1"></i> {{ b.contact_email }}</div>
+                <div class="text-xs text-muted"><i class="fas fa-phone text-muted mr-1"></i> {{ b.contact_phone }}</div>
+              </td>
+              <td>
+                {% if b.reservations and b.reservations|length > 0 %}
+                  {% set res = b.reservations[0] %}
+                  <strong class="text-primary">{{ res.flight_instance.flight_master.flight_number }}</strong>
+                  <div>{{ res.flight_instance.flight_master.route.origin.iata_code }} ➔ {{ res.flight_instance.flight_master.route.destination.iata_code }}</div>
+                  <small class="text-muted">{{ res.flight_instance.flight_date }}</small>
+                {% else %}
+                  <span class="text-muted font-italic">No flight mapped</span>
+                {% endif %}
+              </td>
+              <td>
+                {% if b.reservations and b.reservations|length > 0 %}
+                  {% for r in b.reservations %}
+                    <div><i class="fas fa-user text-muted mr-1"></i> <strong>{{ r.passenger.first_name }} {{ r.passenger.last_name }}</strong></div>
+                    <div class="text-xs text-muted">Pass: {{ r.passenger.passport_number }}</div>
+                  {% endfor %}
+                {% else %}
+                  <span class="text-muted font-italic">N/A</span>
+                {% endif %}
+              </td>
+              <td class="font-weight-bold text-success font-size-lg">
+                ${{ "%.2f"|format(b.total_fare) }}
+              </td>
+              <td>
+                {% if b.booking_status == 'Confirmed' %}
+                  <span class="badge badge-success p-2"><i class="fas fa-check-circle mr-1"></i>Confirmed</span>
+                {% else %}
+                  <span class="badge badge-danger p-2"><i class="fas fa-ban mr-1"></i>Cancelled</span>
+                {% endif %}
+              </td>
+              <td>
+                <small>{{ b.created_at.strftime('%Y-%m-%d %H:%M') if b.created_at else 'N/A' }}</small>
+              </td>
+              <td class="text-center">
+                <!-- Status Toggle -->
+                <form action="/admin/bookings/status/{{ b.id }}" method="POST" style="display:inline;">
+                  {% if b.booking_status == 'Confirmed' %}
+                    <button type="submit" class="btn btn-xs btn-outline-danger" title="Cancel Booking" onclick="return confirm('Cancel this booking?')">
+                      <i class="fas fa-ban mr-1"></i> Cancel
+                    </button>
+                  {% else %}
+                    <button type="submit" class="btn btn-xs btn-outline-success" title="Restore Booking">
+                      <i class="fas fa-check mr-1"></i> Restore
+                    </button>
+                  {% endif %}
+                </form>
+
+                <!-- Delete Booking -->
+                <form action="/admin/bookings/delete/{{ b.id }}" method="POST" onsubmit="return confirm('Permanently delete booking {{ b.pnr_code }}? This will remove all associated ticket records!')" style="display:inline;">
+                  <button type="submit" class="btn btn-xs btn-danger ml-1" title="Delete Booking Permanently">
+                    <i class="fas fa-trash"></i>
+                  </button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          {% else %}
+            <tr>
+              <td colspan="9" class="text-center py-4 text-muted">
+                <i class="fas fa-inbox fa-2x mb-2 d-block"></i>
+                No bookings registered in the system yet.
+              </td>
+            </tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

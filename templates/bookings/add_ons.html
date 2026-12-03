@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="max-w-4xl mx-auto">
+  <h1 class="text-3xl font-black text-slate-900 mb-6">In-Flight Add-Ons</h1>
+
+  <form method="POST" class="space-y-8">
+    <input type="hidden" id="base-fare-val" value="280.0">
+    <input type="hidden" id="taxes-val" value="45.0">
+
+    <!-- Meals Section -->
+    <div class="bg-white rounded-2xl p-6 shadow-md border border-slate-200">
+      <h2 class="text-xl font-bold text-slate-900 mb-4 flex items-center gap-2">
+        <i class="fa-solid fa-utensils text-amber-500"></i>
+        <span>Select In-Flight Meal</span>
+      </h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        {% for m in meals %}
+        <label class="border-2 border-slate-200 p-4 rounded-xl cursor-pointer hover:border-indigo-600 flex flex-col justify-between transition">
+          <div>
+            <input type="radio" name="meal_id" value="{{ m.id }}" data-price="{{ m.price }}" class="accent-indigo-600 mb-2">
+            <div class="font-bold text-slate-900">{{ m.meal_name }}</div>
+            <div class="text-xs text-slate-500 mt-1">{{ m.description }}</div>
+          </div>
+          <div class="text-lg font-black text-amber-600 mt-4">${{ "%.2f"|format(m.price) }}</div>
+        </label>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Baggage Section -->
+    <div class="bg-white rounded-2xl p-6 shadow-md border border-slate-200">
+      <h2 class="text-xl font-bold text-slate-900 mb-4 flex items-center gap-2">
+        <i class="fa-solid fa-suitcase-rolling text-indigo-600"></i>
+        <span>Need Extra Baggage Allowance?</span>
+      </h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {% for b in baggage_tiers %}
+        <label class="border-2 border-slate-200 p-4 rounded-xl cursor-pointer hover:border-indigo-600 flex justify-between items-center transition">
+          <div class="flex items-center gap-3">
+            <input type="radio" name="baggage_id" value="{{ b.id }}" data-price="{{ b.price }}" class="accent-indigo-600">
+            <div>
+              <div class="font-bold text-slate-900">{{ b.tier_name }}</div>
+              <div class="text-xs text-slate-500">{{ b.weight_kg }} kg weight tier</div>
+            </div>
+          </div>
+          <div class="text-lg font-black text-indigo-900">${{ "%.2f"|format(b.price) }}</div>
+        </label>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="flex justify-between items-center bg-white p-6 rounded-2xl shadow-md border border-slate-200">
+      <div>
+        <span class="text-xs text-slate-400 uppercase font-bold block">Estimated Total</span>
+        <span id="live-grand-total" class="text-2xl font-black text-indigo-900">$325.00</span>
+      </div>
+      <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-8 rounded-xl shadow-lg transition flex items-center gap-2">
+        <span>Proceed to Checkout</span>
+        <i class="fa-solid fa-credit-card"></i>
+      </button>
+    </div>
+  </form>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/booking.js') }}"></script>
+{% endblock %}

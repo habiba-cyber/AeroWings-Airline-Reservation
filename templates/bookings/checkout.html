@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-8">
+  <!-- Payment Form -->
+  <div class="md:col-span-2 bg-white rounded-2xl p-8 shadow-xl border border-slate-200">
+    <h2 class="text-2xl font-black text-slate-900 mb-6 flex items-center gap-2">
+      <i class="fa-solid fa-shield-halved text-emerald-600"></i>
+      <span>Secure Payment Simulation</span>
+    </h2>
+
+    <form method="POST" class="space-y-4">
+      <div>
+        <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Cardholder Name</label>
+        <input type="text" required placeholder="John Doe" class="w-full px-4 py-3 bg-slate-50 border border-slate-300 rounded-xl">
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Card Number</label>
+        <input type="text" required placeholder="4242 •••• •••• 4242" class="w-full px-4 py-3 bg-slate-50 border border-slate-300 rounded-xl">
+      </div>
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Expiry (MM/YY)</label>
+          <input type="text" required placeholder="12/28" class="w-full px-4 py-3 bg-slate-50 border border-slate-300 rounded-xl">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-500 uppercase mb-1">CVV Code</label>
+          <input type="password" required placeholder="321" class="w-full px-4 py-3 bg-slate-50 border border-slate-300 rounded-xl">
+        </div>
+      </div>
+
+      <button type="submit" class="w-full mt-6 bg-emerald-600 hover:bg-emerald-700 text-white font-black py-4 rounded-xl shadow-lg transition flex justify-center items-center gap-2">
+        <i class="fa-solid fa-lock"></i>
+        <span>Pay ${{ "%.2f"|format(total_fare) }} & Confirm Booking</span>
+      </button>
+    </form>
+  </div>
+
+  <!-- Price Summary Sidebar -->
+  <div class="bg-slate-50 rounded-2xl p-6 border border-slate-200 h-fit space-y-4">
+    <h3 class="font-bold text-slate-900 border-b pb-2">Price Breakdown</h3>
+    <div class="flex justify-between text-sm">
+      <span class="text-slate-600">Base Flight Fare</span>
+      <span class="font-semibold">${{ "%.2f"|format(base_price) }}</span>
+    </div>
+    {% if seat %}
+    <div class="flex justify-between text-sm">
+      <span class="text-slate-600">Seat ({{ seat.seat_number }})</span>
+      <span class="font-semibold">${{ "%.2f"|format(seat.extra_fee) }}</span>
+    </div>
+    {% endif %}
+    {% if meal %}
+    <div class="flex justify-between text-sm">
+      <span class="text-slate-600">Meal ({{ meal.meal_code }})</span>
+      <span class="font-semibold">${{ "%.2f"|format(meal.price) }}</span>
+    </div>
+    {% endif %}
+    {% if baggage %}
+    <div class="flex justify-between text-sm">
+      <span class="text-slate-600">Extra Baggage</span>
+      <span class="font-semibold">${{ "%.2f"|format(baggage.price) }}</span>
+    </div>
+    {% endif %}
+    <div class="flex justify-between text-sm">
+      <span class="text-slate-600">Airport Taxes & Fees</span>
+      <span class="font-semibold">${{ "%.2f"|format(taxes) }}</span>
+    </div>
+
+    <div class="border-t pt-4 flex justify-between items-center text-lg font-black text-indigo-900">
+      <span>Total Amount</span>
+      <span>${{ "%.2f"|format(total_fare) }}</span>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

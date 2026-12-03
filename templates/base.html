@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AeroWings — Global Airline Reservation & Flight Operations</title>
+  <!-- Tailwind CSS Framework CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Separate Custom CSS -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <!-- Separate Print Stylesheet -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/print.css') }}">
+</head>
+<body class="bg-slate-100 text-slate-800 flex flex-col min-h-screen font-sans">
+
+  <!-- Main Navigation Header -->
+  <header class="bg-indigo-950 text-white shadow-xl sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-6 h-20 flex justify-between items-center">
+      <a href="/" class="flex items-center space-x-3 text-2xl font-black tracking-wider text-amber-400 hover:text-amber-300 transition">
+        <i class="fa-solid fa-plane-departure text-3xl"></i>
+        <span>AeroWings</span>
+      </a>
+      <nav class="flex items-center space-x-8 text-sm font-semibold">
+        <a href="/" class="hover:text-amber-400 transition"><i class="fa-solid fa-magnifying-glass mr-1.5"></i> Search Flights</a>
+        <a href="/booking/manage" class="hover:text-amber-400 transition"><i class="fa-solid fa-ticket mr-1.5"></i> Manage PNR</a>
+        <a href="/checkin" class="hover:text-amber-400 transition"><i class="fa-solid fa-qrcode mr-1.5"></i> Web Check-In</a>
+        <a href="/admin" class="bg-amber-400 text-slate-900 px-4 py-2 rounded-xl font-black hover:bg-amber-300 transition shadow">
+          <i class="fa-solid fa-gauge mr-1"></i> Admin Portal
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Flash Notifications -->
+  <div class="max-w-7xl mx-auto px-6 pt-6 w-full">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="p-4 mb-4 rounded-xl flex items-center justify-between shadow-sm {% if category == 'success' %}bg-emerald-100 text-emerald-800 border border-emerald-300{% elif category == 'danger' %}bg-rose-100 text-rose-800 border border-rose-300{% elif category == 'warning' %}bg-amber-100 text-amber-800 border border-amber-300{% else %}bg-sky-100 text-sky-800 border border-sky-300{% endif %}">
+            <span class="font-medium"><i class="fa-solid fa-circle-info mr-2"></i>{{ message }}</span>
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+  </div>
+
+  <!-- Dynamic Content Block -->
+  <main class="flex-grow max-w-7xl mx-auto px-6 py-6 w-full">
+    {% block content %}{% endblock %}
+  </main>
+
+
+  <!-- Scripts Block -->
+  {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}AeroWings Admin{% endblock %} | AdminLTE 3</title>
+
+  <!-- Google Font: Source Sans Pro -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,400i,700&display=fallback">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Ionicons -->
+  <link rel="stylesheet" href="https://code.ionicframework.com/ionicons/2.0.1/css/ionicons.min.css">
+  <!-- Theme style: AdminLTE 3 -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/admin-lte@3.2/dist/css/adminlte.min.css">
+  {% block extra_css %}{% endblock %}
+</head>
+<body class="hold-transition sidebar-mini layout-fixed">
+<div class="wrapper">
+
+  <!-- Navbar -->
+  <nav class="main-header navbar navbar-expand navbar-white navbar-light">
+    <!-- Left navbar links -->
+    <ul class="navbar-nav">
+      <li class="nav-item">
+        <a class="nav-link" data-widget="pushmenu" href="#" role="button"><i class="fas fa-bars"></i></a>
+      </li>
+      <li class="nav-item d-none d-sm-inline-block">
+        <a href="/admin" class="nav-link font-weight-bold">Dashboard</a>
+      </li>
+      <li class="nav-item d-none d-sm-inline-block">
+        <a href="/admin/flights" class="nav-link">Scheduled Flights</a>
+      </li>
+      <li class="nav-item d-none d-sm-inline-block">
+        <a href="/admin/bookings" class="nav-link">All Bookings</a>
+      </li>
+      <li class="nav-item d-none d-sm-inline-block">
+        <a href="/" target="_blank" class="nav-link text-primary"><i class="fas fa-external-link-alt mr-1"></i> Public Passenger Site</a>
+      </li>
+    </ul>
+
+    <!-- Right navbar links -->
+    <ul class="navbar-nav ml-auto">
+      <li class="nav-item mr-2">
+        <span class="badge badge-success p-2 mt-1">
+          <i class="fas fa-database mr-1"></i> SQLite: 50 Tables Active
+        </span>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link" data-widget="fullscreen" href="#" role="button">
+          <i class="fas fa-expand-arrows-alt"></i>
+        </a>
+      </li>
+      <li class="nav-item">
+        <a href="/" class="btn btn-sm btn-outline-primary mt-1">
+          <i class="fas fa-plane mr-1"></i> Exit Admin
+        </a>
+      </li>
+    </ul>
+  </nav>
+  <!-- /.navbar -->
+
+  <!-- Main Sidebar Container -->
+  <aside class="main-sidebar sidebar-dark-primary elevation-4">
+    <!-- Brand Logo -->
+    <a href="/admin" class="brand-link">
+      <i class="fas fa-plane-departure brand-image img-circle elevation-3 text-warning mt-1 ml-3" style="font-size: 1.5rem;"></i>
+      <span class="brand-text font-weight-bold ml-2">AeroWings Admin</span>
+    </a>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+      <!-- Sidebar user panel -->
+      <div class="user-panel mt-3 pb-3 mb-3 d-flex align-items-center">
+        <div class="image">
+          <i class="fas fa-user-shield text-info fa-2x ml-2"></i>
+        </div>
+        <div class="info">
+          <a href="/admin" class="d-block font-weight-bold">Flight Controller</a>
+          <span class="text-xs text-success"><i class="fas fa-circle text-success mr-1"></i> System Online</span>
+        </div>
+      </div>
+
+      <!-- Sidebar Menu -->
+      <nav class="mt-2">
+        <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu" data-accordion="false">
+          <li class="nav-item">
+            <a href="/admin" class="nav-link {% if active_page == 'dashboard' %}active{% endif %}">
+              <i class="nav-icon fas fa-tachometer-alt"></i>
+              <p>Operations Dashboard</p>
+            </a>
+          </li>
+
+          <li class="nav-header">FLIGHTS & FLEET MANAGEMENT</li>
+          <li class="nav-item">
+            <a href="/admin/flights" class="nav-link {% if active_page == 'flights' %}active{% endif %}">
+              <i class="nav-icon fas fa-plane-departure"></i>
+              <p>
+                Scheduled Flights
+                <span class="badge badge-info right">CRUD</span>
+              </p>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="/admin/flights/new" class="nav-link {% if active_page == 'new_flight' %}active{% endif %}">
+              <i class="nav-icon fas fa-plus-circle text-success"></i>
+              <p>Add New Flight</p>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="/admin/fleet" class="nav-link {% if active_page == 'fleet' %}active{% endif %}">
+              <i class="nav-icon fas fa-warehouse"></i>
+              <p>Aircraft Fleet</p>
+            </a>
+          </li>
+
+          <li class="nav-header">PASSENGERS & BOOKINGS</li>
+          <li class="nav-item">
+            <a href="/admin/bookings" class="nav-link {% if active_page == 'bookings' %}active{% endif %}">
+              <i class="nav-icon fas fa-ticket-alt"></i>
+              <p>Bookings & PNR Ledger</p>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="/admin/passengers" class="nav-link {% if active_page == 'passengers' %}active{% endif %}">
+              <i class="nav-icon fas fa-users"></i>
+              <p>Passenger Directory</p>
+            </a>
+          </li>
+
+          <li class="nav-header">PUBLIC PORTAL SHORTCUTS</li>
+          <li class="nav-item">
+            <a href="/" target="_blank" class="nav-link">
+              <i class="nav-icon fas fa-search"></i>
+              <p>Flight Search (Public)</p>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="/booking/manage" target="_blank" class="nav-link">
+              <i class="nav-icon fas fa-clipboard-check"></i>
+              <p>Manage PNR Portal</p>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="/checkin" target="_blank" class="nav-link">
+              <i class="nav-icon fas fa-qrcode"></i>
+              <p>Web Check-In</p>
+            </a>
+          </li>
+        </ul>
+      </nav>
+      <!-- /.sidebar-menu -->
+    </div>
+    <!-- /.sidebar -->
+  </aside>
+
+  <!-- Content Wrapper -->
+  <div class="content-wrapper">
+    <!-- Content Header -->
+    <div class="content-header">
+      <div class="container-fluid">
+        <div class="row mb-2">
+          <div class="col-sm-6">
+            <h1 class="m-0 font-weight-bold text-dark">
+              {% block page_title %}Dashboard{% endblock %}
+            </h1>
+          </div>
+          <div class="col-sm-6">
+            <ol class="breadcrumb float-sm-right">
+              <li class="breadcrumb-item"><a href="/admin">AdminLTE</a></li>
+              {% block breadcrumb %}
+              <li class="breadcrumb-item active">Dashboard</li>
+              {% endblock %}
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main content -->
+    <section class="content">
+      <div class="container-fluid">
+        <!-- Flash Alerts -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="alert alert-{{ 'success' if category == 'success' else 'danger' if category == 'danger' else 'warning' if category == 'warning' else 'info' }} alert-dismissible fade show shadow-sm" role="alert">
+                <i class="fas fa-info-circle mr-2"></i> {{ message }}
+                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                  <span aria-hidden="true">&times;</span>
+                </button>
+              </div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        {% block admin_content %}{% endblock %}
+      </div>
+    </section>
+  </div>
+
+  <!-- Main Footer -->
+  <footer class="main-footer">
+    <strong>Copyright &copy; 2026 <a href="/">AeroWings Global</a>.</strong>
+    Airline Reservation & Flight Operations Platform (BSAI_5C).
+    <div class="float-right d-none d-sm-inline-block">
+      <b>AdminLTE v3.2.0</b> &bull; SQLite ORM (50 Relational Tables)
+    </div>
+  </footer>
+
+</div>
+<!-- ./wrapper -->
+
+<!-- REQUIRED SCRIPTS -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/admin-lte@3.2/dist/js/adminlte.min.js"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

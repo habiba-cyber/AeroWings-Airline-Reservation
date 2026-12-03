@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="max-w-3xl mx-auto bg-white rounded-3xl p-8 shadow-2xl border border-slate-200 text-center">
+  <div class="w-20 h-20 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto text-4xl mb-4">
+    <i class="fa-solid fa-check"></i>
+  </div>
+  <h1 class="text-3xl font-black text-slate-900">Booking Successfully Confirmed!</h1>
+  <p class="text-slate-500 mt-2">Your electronic ticket and PNR reference have been issued.</p>
+
+  <!-- PNR Box -->
+  <div class="my-8 p-6 bg-slate-50 rounded-2xl border-2 border-dashed border-indigo-300 inline-block">
+    <div class="text-xs uppercase font-bold text-slate-400 tracking-widest">Booking Reference (PNR)</div>
+    <div class="text-5xl font-black text-indigo-900 tracking-widest my-1">{{ booking.pnr_code }}</div>
+    <div class="text-xs text-emerald-600 font-bold">STATUS: {{ booking.booking_status }}</div>
+  </div>
+
+  <div class="flex justify-center gap-4">
+    <a href="/checkin/boarding-pass/{{ booking.pnr_code }}" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-6 py-3 rounded-xl shadow transition flex items-center gap-2">
+      <i class="fa-solid fa-print"></i>
+      <span>Print Boarding Pass</span>
+    </a>
+    <a href="/booking/manage" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold px-6 py-3 rounded-xl transition">
+      Manage Booking
+    </a>
+  </div>
+</div>
+
+{% endblock %}

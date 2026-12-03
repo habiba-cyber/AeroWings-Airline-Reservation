@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="mb-6 flex justify-between items-center">
+  <div>
+    <h1 class="text-3xl font-extrabold text-slate-900">Available Flights</h1>
+    <p class="text-slate-500 text-sm mt-1">Select your preferred fare class and proceed to seat allocation.</p>
+  </div>
+  <a href="/" class="text-indigo-600 font-bold hover:underline text-sm"><i class="fa-solid fa-arrow-left mr-1"></i> New Search</a>
+</div>
+
+{% if flights %}
+  <div class="space-y-6">
+    {% for flight in flights %}
+    <div class="bg-white rounded-2xl p-6 shadow-md border border-slate-200 flex flex-col md:flex-row justify-between items-center gap-6 hover:shadow-lg transition">
+      <!-- Route & Time Details -->
+      <div class="flex-grow flex items-center space-x-8">
+        <div class="text-center">
+          <div class="text-3xl font-black text-slate-900">{{ flight.flight_master.route.origin.iata_code }}</div>
+          <div class="text-xs font-semibold text-slate-500">{{ flight.departure_time_str }}</div>
+          <div class="text-xs text-slate-400">{{ flight.flight_master.route.origin.city.city_name }}</div>
+        </div>
+
+        <div class="flex flex-col items-center flex-grow max-w-xs">
+          <span class="text-xs text-slate-400 font-semibold mb-1">{{ flight.flight_master.route.estimated_minutes }} mins • Direct</span>
+          <div class="w-full flex items-center">
+            <div class="h-0.5 bg-slate-300 flex-grow"></div>
+            <i class="fa-solid fa-plane text-indigo-600 mx-2 text-sm"></i>
+            <div class="h-0.5 bg-slate-300 flex-grow"></div>
+          </div>
+          <span class="text-xs text-emerald-600 font-bold mt-1">{{ flight.flight_master.flight_number }}</span>
+        </div>
+
+        <div class="text-center">
+          <div class="text-3xl font-black text-slate-900">{{ flight.flight_master.route.destination.iata_code }}</div>
+          <div class="text-xs font-semibold text-slate-500">{{ flight.arrival_time_str }}</div>
+          <div class="text-xs text-slate-400">{{ flight.flight_master.route.destination.city.city_name }}</div>
+        </div>
+      </div>
+
+      <!-- Aircraft & Status -->
+      <div class="border-l border-slate-200 pl-6 text-sm">
+        <div class="text-slate-500 text-xs">Aircraft: <span class="font-bold text-slate-800">{{ flight.aircraft.model.model_code }}</span></div>
+        <div class="text-slate-500 text-xs mt-1">Status: <span class="font-bold text-emerald-600">{{ flight.status }}</span></div>
+        <div class="text-xs text-slate-400 mt-1">Date: {{ flight.flight_date }}</div>
+      </div>
+
+      <!-- Pricing & Booking Button -->
+      <div class="text-right min-w-[150px]">
+        <div class="text-xs text-slate-400 uppercase font-bold">Fares from</div>
+        <div class="text-3xl font-black text-indigo-900 mb-2">$280.00</div>
+        <a href="/booking/passenger/{{ flight.id }}" class="block text-center bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold py-2.5 px-6 rounded-xl shadow transition">
+          Select Flight
+        </a>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="bg-white rounded-2xl p-12 text-center shadow border border-slate-200">
+    <i class="fa-solid fa-plane-slash text-5xl text-slate-300 mb-4"></i>
+    <h3 class="text-xl font-bold text-slate-800">No Flights Found</h3>
+    <p class="text-slate-500 mt-2">Try searching between available airports (e.g. LHE ➔ DXB or KHI ➔ DXB).</p>
+    <a href="/" class="inline-block mt-4 bg-indigo-600 text-white font-bold px-6 py-2.5 rounded-xl hover:bg-indigo-700">Back to Search</a>
+  </div>
+{% endif %}
+
+{% endblock %}

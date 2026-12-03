@@ -1,0 +1,151 @@
+{% extends 'admin/base_admin.html' %}
+
+{% block title %}{{ 'Edit Flight' if flight else 'Add New Flight' }}{% endblock %}
+{% block page_title %}
+<i class="fas fa-{{ 'edit' if flight else 'plus-circle' }} text-primary mr-2"></i>
+{{ 'Edit Flight Instance: ' + flight.flight_master.flight_number if flight else 'Schedule a New Flight' }}
+{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="/admin">Admin</a></li>
+<li class="breadcrumb-item"><a href="/admin/flights">Flights</a></li>
+<li class="breadcrumb-item active">{{ 'Edit' if flight else 'New' }}</li>
+{% endblock %}
+
+{% block admin_content %}
+<div class="row justify-content-center">
+  <div class="col-lg-10">
+    <div class="card card-{{ 'warning' if flight else 'primary' }} card-outline shadow-sm">
+      <div class="card-header">
+        <h3 class="card-title font-weight-bold">
+          <i class="fas fa-plane mr-2"></i>Flight Parameters & Route Configuration
+        </h3>
+        <div class="card-tools">
+          <a href="/admin/flights" class="btn btn-sm btn-outline-secondary">
+            <i class="fas fa-arrow-left mr-1"></i> Back to Flights List
+          </a>
+        </div>
+      </div>
+
+      <form method="POST" action="{{ '/admin/flights/edit/' + (flight.id|string) if flight else '/admin/flights/new' }}">
+        <div class="card-body">
+          <div class="row">
+            <!-- Flight Number -->
+            <div class="col-md-6 form-group">
+              <label for="flight_number"><i class="fas fa-hashtag text-muted mr-1"></i> Flight Number <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" id="flight_number" name="flight_number" 
+                     placeholder="e.g. AW-404" required 
+                     value="{{ flight.flight_master.flight_number if flight else '' }}">
+              <small class="form-text text-muted">Unique flight identifier (e.g., AW-101, AW-302, AW-505).</small>
+            </div>
+
+            <!-- Airline Name -->
+            <div class="col-md-6 form-group">
+              <label for="airline_name"><i class="fas fa-building text-muted mr-1"></i> Operating Airline</label>
+              <input type="text" class="form-control" id="airline_name" name="airline_name" 
+                     placeholder="e.g. AeroWings International" 
+                     value="{{ flight.flight_master.airline_name if flight else 'AeroWings International' }}">
+            </div>
+          </div>
+
+          <div class="row">
+            <!-- Origin Airport -->
+            <div class="col-md-6 form-group">
+              <label for="origin_id"><i class="fas fa-plane-departure text-muted mr-1"></i> Origin Airport (From) <span class="text-danger">*</span></label>
+              <select class="form-control" id="origin_id" name="origin_id" required>
+                <option value="">-- Choose Origin Airport --</option>
+                {% for a in airports %}
+                  <option value="{{ a.id }}" {% if flight and flight.flight_master.route.origin_airport_id == a.id %}selected{% endif %}>
+                    {{ a.iata_code }} - {{ a.city.city_name }} ({{ a.airport_name }})
+                  </option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <!-- Destination Airport -->
+            <div class="col-md-6 form-group">
+              <label for="destination_id"><i class="fas fa-plane-arrival text-muted mr-1"></i> Destination Airport (To) <span class="text-danger">*</span></label>
+              <select class="form-control" id="destination_id" name="destination_id" required>
+                <option value="">-- Choose Destination Airport --</option>
+                {% for a in airports %}
+                  <option value="{{ a.id }}" {% if flight and flight.flight_master.route.destination_airport_id == a.id %}selected{% endif %}>
+                    {{ a.iata_code }} - {{ a.city.city_name }} ({{ a.airport_name }})
+                  </option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+
+          <div class="row">
+            <!-- Flight Date -->
+            <div class="col-md-4 form-group">
+              <label for="flight_date"><i class="fas fa-calendar-alt text-muted mr-1"></i> Flight Date <span class="text-danger">*</span></label>
+              <input type="date" class="form-control" id="flight_date" name="flight_date" required 
+                     value="{{ flight.flight_date.strftime('%Y-%m-%d') if flight else '' }}">
+            </div>
+
+            <!-- Departure Time String -->
+            <div class="col-md-4 form-group">
+              <label for="departure_time"><i class="fas fa-clock text-muted mr-1"></i> Departure Time</label>
+              <input type="text" class="form-control" id="departure_time" name="departure_time" 
+                     placeholder="e.g. 10:30 AM" required 
+                     value="{{ flight.departure_time_str if flight else '10:30 AM' }}">
+            </div>
+
+            <!-- Arrival Time String -->
+            <div class="col-md-4 form-group">
+              <label for="arrival_time"><i class="fas fa-clock text-muted mr-1"></i> Arrival Time</label>
+              <input type="text" class="form-control" id="arrival_time" name="arrival_time" 
+                     placeholder="e.g. 02:45 PM" required 
+                     value="{{ flight.arrival_time_str if flight else '02:45 PM' }}">
+            </div>
+          </div>
+
+          <div class="row">
+            <!-- Aircraft Assignment -->
+            <div class="col-md-4 form-group">
+              <label for="aircraft_id"><i class="fas fa-warehouse text-muted mr-1"></i> Assigned Aircraft</label>
+              <select class="form-control" id="aircraft_id" name="aircraft_id">
+                <option value="">-- Select Fleet Plane --</option>
+                {% for p in fleet %}
+                  <option value="{{ p.id }}" {% if flight and flight.aircraft_id == p.id %}selected{% endif %}>
+                    {{ p.tail_number }} &bull; {{ p.model.model_code }} ({{ p.status }})
+                  </option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <!-- Base Price -->
+            <div class="col-md-4 form-group">
+              <label for="base_price"><i class="fas fa-dollar-sign text-muted mr-1"></i> Base Economy Fare ($)</label>
+              <input type="number" step="0.01" class="form-control" id="base_price" name="base_price" 
+                     placeholder="e.g. 280.00" required 
+                     value="{{ base_price if base_price else '280.00' }}">
+            </div>
+
+            <!-- Status -->
+            <div class="col-md-4 form-group">
+              <label for="status"><i class="fas fa-info-circle text-muted mr-1"></i> Initial Status</label>
+              <select class="form-control" id="status" name="status">
+                <option value="Scheduled" {% if flight and flight.status == 'Scheduled' %}selected{% endif %}>Scheduled</option>
+                <option value="Boarding" {% if flight and flight.status == 'Boarding' %}selected{% endif %}>Boarding</option>
+                <option value="Airborne" {% if flight and flight.status == 'Airborne' %}selected{% endif %}>Airborne</option>
+                <option value="Landed" {% if flight and flight.status == 'Landed' %}selected{% endif %}>Landed</option>
+                <option value="Delayed" {% if flight and flight.status == 'Delayed' %}selected{% endif %}>Delayed</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-footer bg-light d-flex justify-content-between">
+          <a href="/admin/flights" class="btn btn-secondary">
+            <i class="fas fa-times mr-1"></i> Cancel
+          </a>
+          <button type="submit" class="btn btn-{{ 'warning' if flight else 'success' }} font-weight-bold px-4">
+            <i class="fas fa-check-circle mr-1"></i> {{ 'Save Changes' if flight else 'Create & Schedule Flight' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

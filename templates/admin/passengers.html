@@ -1,0 +1,81 @@
+{% extends 'admin/base_admin.html' %}
+
+{% block title %}Passenger Directory{% endblock %}
+{% block page_title %}<i class="fas fa-users text-danger mr-2"></i>Registered Passengers Directory{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="/admin">Admin</a></li>
+<li class="breadcrumb-item active">Passengers</li>
+{% endblock %}
+
+{% block admin_content %}
+<div class="card card-danger card-outline shadow-sm">
+  <div class="card-header border-transparent d-flex justify-content-between align-items-center">
+    <h3 class="card-title font-weight-bold">
+      <i class="fas fa-id-card mr-2"></i>Passenger Profiles & Travel Documents
+    </h3>
+    <div class="card-tools ml-auto">
+      <span class="badge badge-danger p-2">{{ passengers|length }} Registered Passengers</span>
+    </div>
+  </div>
+
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-striped table-hover table-bordered m-0">
+        <thead class="thead-light">
+          <tr>
+            <th style="width: 10px">ID</th>
+            <th>Passenger Full Name</th>
+            <th>Gender</th>
+            <th>Date of Birth</th>
+            <th>Nationality</th>
+            <th>Passport Number</th>
+            <th>Passport Expiry</th>
+            <th class="text-center" style="width: 100px">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% if passengers %}
+            {% for p in passengers %}
+            <tr>
+              <td>{{ p.id }}</td>
+              <td class="font-weight-bold text-dark">
+                <i class="fas fa-user-circle text-muted mr-1"></i> {{ p.first_name }} {{ p.last_name }}
+              </td>
+              <td>
+                <span class="badge badge-{{ 'primary' if p.gender == 'Male' else 'pink' if p.gender == 'Female' else 'secondary' }}">
+                  {{ p.gender if p.gender else 'Unspecified' }}
+                </span>
+              </td>
+              <td>{{ p.date_of_birth }}</td>
+              <td>
+                <i class="fas fa-globe text-muted mr-1"></i> {{ p.nationality if p.nationality else 'N/A' }}
+              </td>
+              <td>
+                <code class="font-weight-bold text-dark">{{ p.passport_number }}</code>
+              </td>
+              <td>
+                <small class="text-muted">{{ p.passport_expiry if p.passport_expiry else 'Not Provided' }}</small>
+              </td>
+              <td class="text-center">
+                <form action="/admin/passengers/delete/{{ p.id }}" method="POST" onsubmit="return confirm('Delete passenger {{ p.first_name }} {{ p.last_name }}?')" style="display:inline;">
+                  <button type="submit" class="btn btn-xs btn-danger" title="Delete Passenger Record">
+                    <i class="fas fa-trash mr-1"></i> Delete
+                  </button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          {% else %}
+            <tr>
+              <td colspan="8" class="text-center py-4 text-muted">
+                <i class="fas fa-user-slash fa-2x mb-2 d-block"></i>
+                No passengers registered in the system yet.
+              </td>
+            </tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
